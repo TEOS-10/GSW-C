@@ -8941,7 +8941,7 @@ gsw_sa_ct_interp(double *sa, double *ct, double *p, int m,
             for (i=0; i<i_surf_and_obs_plus_interp_len; ++i) {
                 sa_i_tooutput[i] = NAN;
                 ct_i_tooutput[i] = NAN;
-                if (p_i_tmp[i] < min_p_obs) {
+                if (p_surf_and_obs_plus_interp[i] < min_p_obs) {
                     sa_i_tooutput[i] = sa_i_obs_plus_interp[i_3[i_min_p_obs]];
                     ct_i_tooutput[i] = ct_i_obs_plus_interp[i_3[i_min_p_obs]];
                 }
@@ -11615,7 +11615,7 @@ gsw_tracer_ct_interp(double *tracer, double *ct, double *p, int m,
             for (i=0; i<i_surf_and_obs_plus_interp_len; ++i) {
                 tracer_i_tooutput[i] = NAN;
                 ct_i_tooutput[i] = NAN;
-                if (p_i_tmp[i] < min_p_obs) {
+                if (p_surf_and_obs_plus_interp[i] < min_p_obs) {
                     tracer_i_tooutput[i] = tracer_i_obs_plus_interp[i_3[i_min_p_obs]];
                     ct_i_tooutput[i] = ct_i_obs_plus_interp[i_3[i_min_p_obs]];
                 }
