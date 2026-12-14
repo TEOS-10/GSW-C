@@ -161,6 +161,50 @@ void test_refine_grid_for_dh() {
     assert_equal(ipref, n_i - 1, "refine_grid_for_dh -> reference pressure index");
 }
 
+int nancount(double *arr, int n)
+{
+    int i, count = 0;
+
+    for (i=0; i<n; i++)
+    {
+        if (isnan(arr[i]))
+        {
+            count++;
+        }
+    }
+    return count;
+}
+
+void test_MRST_PCHIP_interp_few_points()
+{
+    double p[] = {10., 20., 30., 40., 50.};
+    double SA[] = {35.0, 35.1, 35.2, 35.25, 35.3};
+    double CT[] = {20.0, 18.0, 15.0, 13.0, 12.0};
+    double p_i[] = {15., 25., 35.};
+    double SA_i[3];
+    double CT_i[3];
+    int m_i = 3;
+    int m;
+    int ierr;
+
+    ierr = gsw_sa_ct_interp(SA, CT, p, 0, p_i, m_i, SA_i, CT_i);
+    assert_equal(ierr, 0, "MRST-PCHIP interp with 0 rows");
+    assert_equal(nancount(SA_i, 3), 3, "MRST-PCHIP interp with 0 rows all NaN");
+    ierr = gsw_sa_ct_interp(SA, CT, p, 1, p_i, m_i, SA_i, CT_i);
+    assert_equal(ierr, 0, "MRST-PCHIP interp with 1 row");
+    assert_equal(nancount(SA_i, 3), 3, "MRST-PCHIP interp with 1 row all NaN");
+    ierr = gsw_sa_ct_interp(SA, CT, p, 2, p_i, m_i, SA_i, CT_i);
+    assert_equal(ierr, 0, "MRST-PCHIP interp with 2 rows");
+    assert_equal(nancount(SA_i, 3), 2, "MRST-PCHIP interp with 2 rows, one interp");
+    ierr = gsw_sa_ct_interp(SA, CT, p, 3, p_i, m_i, SA_i, CT_i);
+    assert_equal(ierr, 0, "MRST-PCHIP interp with 3 rows");
+    assert_equal(nancount(SA_i, 3), 1, "MRST-PCHIP interp with 3 rows, two interp");
+    ierr = gsw_sa_ct_interp(SA, CT, p, 4, p_i, m_i, SA_i, CT_i);
+    assert_equal(ierr, 0, "MRST-PCHIP interp with 4 rows");
+    assert_equal(nancount(SA_i, 3), 0, "MRST-PCHIP interp with 4 rows, three interp");
+}
+
+
 int
 main(int argc, char **argv)
 {
@@ -655,6 +699,7 @@ main(int argc, char **argv)
 
         test_infunnel();
         test_refine_grid_for_dh();
+        test_MRST_PCHIP_interp_few_points();
 
         if (gsw_error_flag)
         {
