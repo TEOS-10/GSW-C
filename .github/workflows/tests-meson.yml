@@ -15,13 +15,13 @@ jobs:
         library: ["static", "shared"]
         compiler: ["gcc", "clang", "cl", "clang-cl"]
         force_cpp: [-Dforce-cpp=enabled, ""]
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [windows-2022, ubuntu-latest, macos-latest]
         exclude:
-          - os: windows-latest
+          - os: windows-2022
             compiler: "clang"
-          - os: windows-latest
+          - os: windows-2022
             compiler: "gcc"
-          - os: windows-latest
+          - os: windows-2022
             force_cpp: "-Dforce-cpp=enabled"
           - os: ubuntu-latest
             compiler: "cl"
