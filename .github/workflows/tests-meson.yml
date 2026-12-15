@@ -49,6 +49,16 @@ jobs:
         with:
           python-version: 3.x
 
+      # this was required in 2026 because windows-latest upgraded to a new msvc that is incompatible
+      # with the pre-installed version of clang. Remove when this incompatibility is resolved in the gitub
+      # iamge.
+      - name: Install LLVM 22 (clang-cl)
+        if: matrix.os == 'windows-latest' && matrix.compiler == 'clang-cl'
+        uses: KyleMayes/install-llvm-action@v2
+        with:
+          version: "22"
+          cached: true
+
       - name: install dependencies
         run: python -m pip install meson ninja
 
