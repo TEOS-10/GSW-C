@@ -8,11 +8,10 @@ on:
 
 jobs:
   run:
-    name: lib${{ matrix.library }} ${{ matrix.compiler }} ${{ matrix.os }} ${{ matrix.force_cpp }}
+    name: lib ${{ matrix.compiler }} ${{ matrix.os }} ${{ matrix.force_cpp }}
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        library: ["static", "shared"]
         compiler: ["gcc", "clang", "cl", "clang-cl"]
         force_cpp: [-Dforce-cpp=enabled, ""]
         os: [windows-2022, ubuntu-latest, macos-latest]
@@ -52,11 +51,20 @@ jobs:
       - name: install dependencies
         run: python -m pip install meson ninja
 
-      - name: Compile
+      - name: Compile (static)
         run: |
-          meson setup builddir -Ddefault_library=${{matrix.library}} ${{matrix.force_cpp}}
-          meson compile -C builddir
+          meson setup builddir_static -Ddefault_library=static ${{matrix.force_cpp}}
+          meson compile -C builddir_static
 
-      - name: Test
+      - name: Test (static)
         run: |
-          meson test -C builddir --print-errorlogs -v
+          meson test -C builddir_static --print-errorlogs -v
+
+      - name: Compile (shared)
+        run: |
+          meson setup builddir_shared -Ddefault_library=shared ${{matrix.force_cpp}}
+          meson compile -C builddir_shared
+
+      - name: Test (shared)
+        run: |
+          meson test -C builddir_shared --print-errorlogs -v
