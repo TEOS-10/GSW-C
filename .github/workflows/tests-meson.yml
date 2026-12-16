@@ -8,32 +8,29 @@ on:
 
 jobs:
   run:
-    name: lib ${{ matrix.compiler }} ${{ matrix.os }} ${{ matrix.force_cpp }}
+    name: ${{ matrix.os }} ${{ matrix.compiler }} ${{ matrix.force_cpp }}
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        compiler: ["gcc", "clang", "cl", "clang-cl"]
-        force_cpp: [-Dforce-cpp=enabled, ""]
-        os: [windows-2022, ubuntu-latest, macos-latest]
-        exclude:
+        include:
+          - os: windows-latest
+            compiler: "cl"
+            force_cpp: ""
           - os: windows-2022
-            compiler: "clang"
-          - os: windows-2022
+            compiler: "clang-cl"
+            force_cpp: ""
+          - os: ubuntu-latest
             compiler: "gcc"
-          - os: windows-2022
+            force_cpp: ""
+          - os: ubuntu-latest
+            compiler: "gcc"
             force_cpp: "-Dforce-cpp=enabled"
-          - os: ubuntu-latest
-            compiler: "cl"
-          - os: ubuntu-latest
-            compiler: "clang-cl"
-          - os: ubuntu-latest
+          - os: macos-latest
             compiler: "clang"
+            force_cpp: ""
           - os: macos-latest
-            compiler: "cl"
-          - os: macos-latest
-            compiler: "clang-cl"
-          - os: macos-latest
-            compiler: "gcc"
+            compiler: "clang"
+            force_cpp: "-Dforce-cpp=enabled"
 
       fail-fast: false
 
