@@ -2301,8 +2301,8 @@ gsw_enthalpy_second_derivatives(double sa, double ct, double p,
                 + xs*(8.0*h402 + 15.0*h502*xs)) + ys*(-h112 + xs2*(3.0*h312
                 + 8.0*h412*xs) + ys*(-h122 + 3.0*h322*xs2 + ys*(-h132
                 - h142*ys ))) + z*(xs2*(8.0*h403*xs + 3.0*h313*ys)
-                + z*(-h103 + 3.0*h303*xs2 + ys*(-h113 + ys*(-h123 - h133*ys))
-                + z*(-h104 - h114*ys - h105*z)))));
+                - h103 + 3.0*h303*xs2 + ys*(-h113 + ys*(-h123 - h133*ys))
+                + z*(-h104 - h114*ys - h105*z))));
 
             *h_sa_sa = 1e8*0.25*gsw_sfac*gsw_sfac*dynamic_h_sa_sa_part/
                         pow(xs,3);
