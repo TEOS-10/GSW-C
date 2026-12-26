@@ -55,6 +55,33 @@ def get_strf_dyn_height_from_npy():
     return np.load("geo_strf_dyn_height.npy")
 
 
+def correct_enthalpy_checks(cv):
+    """Replace the misplaced pressure powers in the v3_06_16 check values."""
+    # Differentiate the enthalpy polynomial term by term, independently of
+    # its nested evaluation in C. With x**2 = sfac * (SA + 24), the second
+    # derivative of x**i is i * (i - 2) * sfac**2 / 4 * x**(i - 4).
+    with open("gsw_internal_const.h") as f:
+        terms = re.findall(r"\bh(\d)(\d)(\d)\s*=\s*([^,\s]+),", f.read())
+    if len(terms) != 75:
+        raise ValueError("Expected 75 enthalpy coefficients")
+    sfac = 0.0248826675584615
+    x = np.sqrt(sfac * (cv["SA_chck_cast"] + 24))
+    y = cv["CT_chck_cast"] * 0.025
+    z = cv["p_chck_cast"] * 1e-4
+    h_sa_sa = np.zeros_like(x)
+    for i, j, k, value in terms:
+        i = int(i)
+        h_sa_sa += float(value) * i * (i - 2) * x**(i - 4) * y**int(j) * z**int(k)
+    h_sa_sa *= 1e8 * sfac**2 / 4
+
+    # At fixed enthalpy, the chain rule gives a change of -f_h * delta
+    # in the second salinity derivative of both specific volume and density.
+    delta = h_sa_sa - cv["h_SA_SA"]
+    cv["h_SA_SA"] = h_sa_sa
+    cv["v_SA_SA_wrt_h"] -= cv["v_h"] * delta
+    cv["rho_SA_SA_wrt_h"] -= cv["rho_h"] * delta
+
+
 def write_variable_ca(out, var_name, val):
     "Write a check value accuracy line for the header file."
     if math.isnan(val):
@@ -356,6 +383,9 @@ for name in mat['gsw_cv'].dtype.names:
     if name == "geo_strf_dyn_height":
         cv[name] = get_strf_dyn_height_from_npy()
 
+
+if mat_zip_ver_string == "3_06_16":
+    correct_enthalpy_checks(cv)
 
 # Write the check-value header file.
 out = open(check_fname, "w")
