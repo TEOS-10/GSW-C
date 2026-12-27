@@ -132,6 +132,28 @@ void test_infunnel() {
     assert_equal(result, 0, "gsw_infunnel -> invalid salinity");
 }
 
+void test_linear_interp_targets() {
+    double p[] = {0, 100, 200, 300, 400, 500, 600};
+    double p_i[] = {350, 250, 250};
+    double cast[] = {31, 32, 34, 35, 37, 38, 37,
+                     20, 18, 15, 14, 12,  8,  7};
+    int temperatures[] = {20, 18, 15, 14, 12, 8, 7};
+    double expected[] = {36, 34.5, 34.5, 13, 14.5, 14.5};
+    double values[6], sa_ct[6], t_i[3];
+
+    gsw_util_linear_interp(7, p, 2, cast, 3, p_i, values);
+    check_accuracy("gsw_util_linear_interp", 1e-12, "unordered targets",
+                   6, values, expected);
+
+    gsw_linear_interp_sa_ct(cast, cast + 7, p, 7, p_i, 3, sa_ct, sa_ct + 3);
+    check_accuracy("gsw_linear_interp_sa_ct", 1e-12, "repeated targets",
+                   6, sa_ct, expected);
+
+    gsw_util_interp1q_int(7, p, temperatures, 3, p_i, t_i);
+    check_accuracy("gsw_util_interp1q_int", 1e-12, "repeated targets",
+                   3, t_i, expected + 3);
+}
+
 void test_refine_grid_for_dh() {
     int nz = 4;
     double p[]  = {4.9000001 ,   5.69999981,  15.80000019, 995.90002441};
@@ -698,6 +720,7 @@ main(int argc, char **argv)
                 "cti_tracerctinterp",interp_n*interp_m, val7, cti_tracerctinterp);
 
         test_infunnel();
+        test_linear_interp_targets();
         test_refine_grid_for_dh();
         test_MRST_PCHIP_interp_few_points();
 
