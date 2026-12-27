@@ -5726,18 +5726,19 @@ gsw_linear_interp_sa_ct(double *sa, double *ct, double *p, int np,
     **  gsw_util_sort_real() consistently ordering the
     **  sorting indexes either in ascending or descending
     **  sequence for replicate values in the real vector.
+    **  Keep xi in input order in xxi so both sorts break ties the same way.
     */
         gsw_util_sort_real(xi, n, k);
         for (i = 0; i<np; i++)
             xxi[i] = p[i];
         for (i = 0; i<n; i++)
-            xxi[np+i] = xi[k[i]];
+            xxi[np+i] = xi[i];
         gsw_util_sort_real(xxi, m, j);
 
         for (i = 0; i<m; i++)
             jrev[j[i]] = i;
         for (i = 0; i<n; i++)
-            r[k[i]] = jrev[np+i]-i-1;
+            r[k[i]] = jrev[np+k[i]] - i - 1;
 
         for (i = 0; i<n; i++) {
             u = (xi[i]-p[r[i]])/(p[r[i]+1]-p[r[i]]);
@@ -11828,18 +11829,19 @@ gsw_util_interp1q_int(int nx, double *x, int *iy, int nxi, double *x_i,
     **  gsw_util_sort_real() consistently ordering the
     **  sorting indexes either in ascending or descending
     **  sequence for replicate values in the real vector.
+    **  Keep xi in input order in xxi so both sorts break ties the same way.
     */
         gsw_util_sort_real(xi, n, k);
         for (i = 0; i<nx; i++)
             xxi[i] = x[i];
         for (i = 0; i<n; i++)
-            xxi[nx+i] = xi[k[i]];
+            xxi[nx+i] = xi[i];
         gsw_util_sort_real(xxi, nx+n, j);
 
         for (i = 0; i<nx+n; i++)
             jrev[j[i]] = i;
         for (i = 0; i<n; i++)
-            r[k[i]] = jrev[nx+i] - i-1;
+            r[k[i]] = jrev[nx+k[i]] - i - 1;
 
         for (i = 0; i<n; i++) {
             u = (xi[i]-x[r[i]])/(x[r[i]+1]-x[r[i]]);
@@ -11931,6 +11933,7 @@ gsw_util_linear_interp(int nx, double *x, int ny, double *y, int nxi,
     **  gsw_util_sort_real() consistently ordering the
     **  sorting indexes either in ascending or descending
     **  sequence for replicate values in the real vector.
+    **  Keep xi in input order in xxi so both sorts break ties the same way.
     */
         gsw_util_sort_real(xi, n, k);
         memmove(xxi, x, nx*sizeof (double));
@@ -11940,7 +11943,7 @@ gsw_util_linear_interp(int nx, double *x, int ny, double *y, int nxi,
         for (i = 0; i<m; i++)
             jrev[j[i]] = i;
         for (i = 0; i<n; i++)
-            r[k[i]] = jrev[nx+i] - i - 1;
+            r[k[i]] = jrev[nx+k[i]] - i - 1;
             /* this is now the interpolation index in x for a point in xi */
 
         for (jy=jy0=jyi0=0; jy < ny; jy++, jy0+=nx, jyi0+=nxi) {
