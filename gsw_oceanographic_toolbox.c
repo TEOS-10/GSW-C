@@ -5702,8 +5702,10 @@ gsw_linear_interp_sa_ct(double *sa, double *ct, double *p, int np,
                 n++;
             }
         }
-        if (n==0)
+        if (n==0) {
+            free(in_rng);
             return;
+        }
 
         xi =(double *) malloc(n*sizeof (double));
         k  = (int *) malloc(3*n*sizeof (int)); ki = k+n; r = ki+n;
@@ -11804,8 +11806,10 @@ gsw_util_interp1q_int(int nx, double *x, int *iy, int nxi, double *x_i,
                 n++;
             }
         }
-        if (n==0)
+        if (n==0) {
+            free(in_rng);
             return (y_i);
+        }
 
         xi = (double *) malloc(n*sizeof (double));
         k  = (int *) malloc(3*n*sizeof (int)); ki = k+n; r = ki+n;
@@ -11898,8 +11902,10 @@ gsw_util_linear_interp(int nx, double *x, int ny, double *y, int nxi,
                 n++;
             }
         }
-        if (n==0)
+        if (n==0) {
+            free(in_rng);
             return (y_i);
+        }
         xi = (double *) malloc(n*sizeof (double));
         k  = (int *) malloc(3*n*sizeof (int)); ki = k+n; r = ki+n;
         m  = nx + n;
